@@ -699,8 +699,8 @@
         </div>
         <div class="vit-extra">
           <div class="vit-moneda" id="vitMoneda" role="group" aria-label="Moneda">
-            <button type="button" data-moneda="USDT" aria-pressed="true">USDT</button>
-            <button type="button" data-moneda="ARS" aria-pressed="false">Pesos</button>
+            <button type="button" data-moneda="USDT" aria-pressed="false">USDT</button>
+            <button type="button" data-moneda="ARS" aria-pressed="true">Pesos</button>
           </div>
           <a class="vit-tienda" href="comprar.html">Ver en la tienda →</a>
         </div>
@@ -1056,7 +1056,7 @@ function escapeHtml(s) {
   const INVENTARIOS = 6;
   const MAX = 14;
   const CARRITO = 'jota_cart_v1';
-  const MONEDA = 'jota_currency_v1';
+  const MONEDA = 'jota_currency_v2';
   const MAX_CARRITO = 100;
   const COLOR_BASE = '#2FB6E8';
   const TITULO_BASE = 'Skins destacadas';
@@ -1103,8 +1103,8 @@ function escapeHtml(s) {
       : v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
-  let moneda = 'USDT';
-  try { if (localStorage.getItem(MONEDA) === 'ARS') moneda = 'ARS'; } catch (_) {}
+  let moneda = 'ARS';
+  try { if (localStorage.getItem(MONEDA) === 'USDT') moneda = 'USDT'; } catch (_) {}
   let cotizacion = null;
   const enPesos = () => moneda === 'ARS' && cotizacion > 0;
   const precioDe = (usdt) => enPesos()

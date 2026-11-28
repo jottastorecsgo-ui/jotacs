@@ -910,10 +910,10 @@ window.__catalogBoot = (function () {
         </div>
         <div class="hud">
           <div class="currency-toggle" id="currencyToggle">
-            <button class="currency-option active" data-currency="USDT">
+            <button class="currency-option" data-currency="USDT">
               <img src="assets/img/shared/usdt.webp" alt="" width="15" height="15">USDT
             </button>
-            <button class="currency-option" data-currency="ARS">
+            <button class="currency-option active" data-currency="ARS">
               <img src="assets/img/shared/argentina.webp" alt="" width="15" height="15">ARS
             </button>
           </div>
@@ -1265,7 +1265,7 @@ const CRIPTOYA_API = "https://criptoya.com/api/usdt/ars/0.1";
 const ITEMS_PER_PAGE = 60;
 const MAX_CART_ITEMS = 100;
 const CART_STORAGE_KEY = "jota_cart_v1";
-const CURRENCY_STORAGE_KEY = "jota_currency_v1";
+const CURRENCY_STORAGE_KEY = "jota_currency_v2";
 const CURRENCY_STORAGE_KEY_INV = "jota_currency_inv_v1";
 const SKELETON_COUNT = 12;
 const COMPRA_MINIMA_ARS = 8000;
@@ -1378,7 +1378,7 @@ function monedaGuardada(clave, porDefecto) {
   } catch (e) { return porDefecto; }
 }
 const monedaPorModo = {
-  pedido: monedaGuardada(CURRENCY_STORAGE_KEY, "USDT"),
+  pedido: monedaGuardada(CURRENCY_STORAGE_KEY, "ARS"),
   inventario: monedaGuardada(CURRENCY_STORAGE_KEY_INV, "ARS"),
 };
 let currency = monedaPorModo.pedido;
