@@ -440,7 +440,7 @@
       <div class="premio-stats">
         <b id="statTickets">0</b><span id="statTexto">participantes</span>
       </div>
-      <p class="premio-nota">¡Acá tu plata vale el doble! Por cada <span class="tk-precio">$10.000</span> que gastás te llevás 1 ticket con su número asignado. El ganador sale en vivo por <a href="https://www.instagram.com/jotastorecsgo/?hl=es" target="_blank" rel="noopener">@jotastorecsgo</a>.</p>
+      <p class="premio-nota">¡Acá tu plata vale el doble! Por cada <span class="tk-precio">$10.000</span> que gastás te llevás 1 ticket con su número asignado. El ganador sale en vivo por <a href="https://www.instagram.com/jotastorecs/?hl=es" target="_blank" rel="noopener">@jotastorecs</a>.</p>
       <div id="premioCta"></div>
     </div>
   </div>
@@ -488,7 +488,7 @@
       <div class="paso">
         <span class="paso-n">03</span>
         <h3>Vivo por Instagram</h3>
-        <p>El número ganador sale en vivo en @jotastorecsgo y después se carga acá.</p>
+        <p>El número ganador sale en vivo en @jotastorecs y después se carga acá.</p>
       </div>
     </div>
   </div>
@@ -541,12 +541,12 @@
     <div>
       <span class="footer-col-title">Seguinos</span>
       <div class="footer-socials">
-        <a class="footer-social-btn" href="https://www.instagram.com/jotastorecsgo/" target="_blank" rel="noopener">◈ Instagram</a>
-        <a class="footer-social-btn" href="https://www.facebook.com/JotaStoreCsgo" target="_blank" rel="noopener">◈ Facebook</a>
+        <a class="footer-social-btn" href="https://www.instagram.com/jotastorecs/" target="_blank" rel="noopener">◈ Instagram</a>
+        <a class="footer-social-btn" href="https://www.facebook.com/jotastorecs" target="_blank" rel="noopener">◈ Facebook</a>
       </div>
     </div>
   </div>
-  <div class="footer-bottom">© 2026 JOTA STORE · @JOTASTORECSGO · No afiliado a Valve Corporation</div>
+  <div class="footer-bottom">© 2026 JOTA STORE · @JOTASTORECS · No afiliado a Valve Corporation</div>
 </footer>
 
 <div class="modal" id="numModal" role="dialog" aria-modal="true" aria-labelledby="numModalT">
@@ -766,7 +766,7 @@ function render(previos) {
     $('srAviso').innerHTML = `
       <div class="sr-aviso">
         <h2>No hay sorteo activo ahora</h2>
-        <p>Los anunciamos por Instagram. Activá las notificaciones de <a href="https://www.instagram.com/jotastorecsgo/?hl=es" target="_blank" rel="noopener">@jotastorecsgo</a> y no te lo pierdas.</p>
+        <p>Los anunciamos por Instagram. Activá las notificaciones de <a href="https://www.instagram.com/jotastorecs/?hl=es" target="_blank" rel="noopener">@jotastorecs</a> y no te lo pierdas.</p>
       </div>`;
     pintarPrevios(previos);
     return;
@@ -803,7 +803,7 @@ function render(previos) {
         <div class="ganaste">¡Ganaste!</div>
         <p class="res-quien">Salió el número <b>${esc(sorteo.winner_number)}</b> y era tuyo.</p>
         ${tuyos}
-        <a class="btn btn-gold" href="https://www.instagram.com/jotastorecsgo/?hl=es" target="_blank" rel="noopener">Reclamar por Instagram →</a>
+        <a class="btn btn-gold" href="https://www.instagram.com/jotastorecs/?hl=es" target="_blank" rel="noopener">Reclamar por Instagram →</a>
         <p class="res-pie">Te escribimos por Instagram en el día. Coordinamos la entrega y la skin va a tu inventario por trade.</p>
       ` : `
         <p class="res-eti">${esc(sorteo.prize_name||'')} · resultado</p>
@@ -812,7 +812,7 @@ function render(previos) {
         <p class="res-quien">Ganó <b>${esc(ganador?.ini || sorteo.winner_name || '—')}</b> con el ticket nº ${esc(sorteo.winner_number)}${ganador ? ` (tenía ${esc(ganador.tickets)} ticket${ganador.tickets===1?'':'s'})` : ''}</p>
         ${tuyos}
         <p class="res-pie">Sorteado en vivo${sorteo.drawn_at ? ' el ' + esc(fmtFecha(toDate(sorteo.drawn_at))) : ''} · el video queda en el Instagram para que lo verifiques.</p>
-        <a class="btn btn-ghost" href="https://www.instagram.com/jotastorecsgo/?hl=es" target="_blank" rel="noopener">Seguí el próximo en @jotastorecsgo →</a>`;
+        <a class="btn btn-ghost" href="https://www.instagram.com/jotastorecs/?hl=es" target="_blank" rel="noopener">Seguí el próximo en @jotastorecs →</a>`;
   }
 
   if (currentUser && sorteo.status !== 'winner_announced') {
@@ -834,7 +834,7 @@ function render(previos) {
         </div>
         <div class="nums">${nums.slice(0,10).map(n => `<span class="num">${esc(n)}</span>`).join('')}</div>
         ${nums.length > 10 ? `<button class="btn btn-gold" onclick="verNums('yo')">Ver mis números →</button>` : ''}
-        <p class="tuya-foot">Tus números pueden no ser corridos: cada ticket toma el suyo cuando se completa. Anotalos y seguí el vivo en <a href="https://www.instagram.com/jotastorecsgo/?hl=es" target="_blank" rel="noopener">@jotastorecsgo</a>.</p>`;
+        <p class="tuya-foot">Tus números pueden no ser corridos: cada ticket toma el suyo cuando se completa. Anotalos y seguí el vivo en <a href="https://www.instagram.com/jotastorecs/?hl=es" target="_blank" rel="noopener">@jotastorecs</a>.</p>`;
     }
   }
 
@@ -942,7 +942,7 @@ function avisoError() {
       <div class="sr-aviso">
         <h2>No pudimos cargar los sorteos</h2>
         <p>Refrescá en un rato. Si sigue igual, escribinos por
-        <a href="https://www.instagram.com/jotastorecsgo/?hl=es" target="_blank" rel="noopener">@jotastorecsgo</a>.</p>
+        <a href="https://www.instagram.com/jotastorecs/?hl=es" target="_blank" rel="noopener">@jotastorecs</a>.</p>
       </div>`;
 }
 function repintar() {
