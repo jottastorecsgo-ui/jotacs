@@ -523,6 +523,8 @@ window.__catalogBoot = (function () {
   .cart-totals-row.discount-row{color:var(--celeste-light)}
   .cart-total-final{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0;margin-top:6px;border-top:1px solid var(--border)}
   .cart-total-final span:first-child{font-weight:700;font-size:15px;text-transform:uppercase;color:var(--text)}
+  .cart-minimo{margin:10px 0 0;font-weight:600;font-size:13px;color:#FFD97A}
+  .cart-minimo[hidden]{display:none}
   .cart-premios{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 2px}
   .cart-premios[hidden]{display:none}
   .cart-premios-t{width:100%;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -1013,6 +1015,7 @@ window.__catalogBoot = (function () {
         </div>
       </div>
       <div class="cart-premios" id="cartPremios" hidden></div>
+      <p class="cart-minimo" id="cartMinimo" hidden></p>
       <button class="cart-checkout-btn" id="cartCheckoutBtn" onclick="goToCheckout()" disabled>Finalizar compra →</button>
       <p class="cart-note">Los precios se actualizan en tiempo real. Al confirmar, vale el monto más reciente.</p>
     </div>
@@ -1265,6 +1268,7 @@ const CART_STORAGE_KEY = "jota_cart_v1";
 const CURRENCY_STORAGE_KEY = "jota_currency_v1";
 const CURRENCY_STORAGE_KEY_INV = "jota_currency_inv_v1";
 const SKELETON_COUNT = 12;
+const COMPRA_MINIMA_ARS = 8000;
 
 
 const CATEGORIAS_BASE = [
@@ -2517,7 +2521,11 @@ function updateCartUI() {
   const discount = discountAmountUsdt(subtotal);
   const final = Math.max(0, subtotal - discount);
 
-  document.getElementById('cartCheckoutBtn').disabled = total === 0;
+  const falta = faltaParaMinimo(final);
+  const aviso = document.getElementById('cartMinimo');
+  aviso.hidden = !(total > 0 && falta > 0);
+  if (!aviso.hidden) aviso.textContent = `Compra mínima $${COMPRA_MINIMA_ARS.toLocaleString('es-AR')} ARS · te faltan $${Math.ceil(falta).toLocaleString('es-AR')}`;
+  document.getElementById('cartCheckoutBtn').disabled = total === 0 || falta > 0;
 
   renderCartGrid();
   renderCartTotals(subtotal, discount, final);
@@ -2957,8 +2965,18 @@ window.removeDiscount = function() {
   updateCartUI();
 };
 
+function faltaParaMinimo(finalUsdt) {
+  if (!(usdtArsRate > 0)) return 0;
+  const ars = finalUsdt * usdtArsRate;
+  return ars < COMPRA_MINIMA_ARS ? COMPRA_MINIMA_ARS - ars : 0;
+}
+
 window.goToCheckout = function() {
   if (cart.length === 0) return;
+  if (faltaParaMinimo(Math.max(0, cartSubtotalUsdt() - discountAmountUsdt(cartSubtotalUsdt()))) > 0) {
+    showToast(`La compra mínima es de $${COMPRA_MINIMA_ARS.toLocaleString('es-AR')} ARS.`, true);
+    return;
+  }
   if (!currentUser) {
     pendingCheckoutAction = 'checkout';
     openLoginModal();
