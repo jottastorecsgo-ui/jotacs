@@ -1263,6 +1263,7 @@ const ITEMS_PER_PAGE = 60;
 const MAX_CART_ITEMS = 100;
 const CART_STORAGE_KEY = "jota_cart_v1";
 const CURRENCY_STORAGE_KEY = "jota_currency_v1";
+const CURRENCY_STORAGE_KEY_INV = "jota_currency_inv_v1";
 const SKELETON_COUNT = 12;
 
 
@@ -1366,12 +1367,17 @@ let currentPage = 1;
 let cart = [];
 let currentUser = null;
 let activeCategory = "all";
-let currency = (function(){
+function monedaGuardada(clave, porDefecto) {
   try {
-    const stored = localStorage.getItem(CURRENCY_STORAGE_KEY);
-    return (stored === "ARS" || stored === "USDT") ? stored : "USDT";
-  } catch (e) { return "USDT"; }
-})();
+    const stored = localStorage.getItem(clave);
+    return (stored === "ARS" || stored === "USDT") ? stored : porDefecto;
+  } catch (e) { return porDefecto; }
+}
+const monedaPorModo = {
+  pedido: monedaGuardada(CURRENCY_STORAGE_KEY, "USDT"),
+  inventario: monedaGuardada(CURRENCY_STORAGE_KEY_INV, "ARS"),
+};
+let currency = monedaPorModo.pedido;
 let usdtArsRate = null;
 let catalogoCargadoEl = 0;
 let cotizacionLeidaEl = 0;
@@ -1596,6 +1602,11 @@ window.cambiarModo = function (modo) {
   ordenPorModo[modoActivo] = orden.value;
   modoActivo = modo;
   orden.value = ordenPorModo[modo];
+  if (monedaPorModo[modo] !== currency) {
+    currency = monedaPorModo[modo];
+    syncCurrencyUI();
+    updateCartUI();
+  }
   document.querySelector('.hero-strip').dataset.modo = modo;
   document.querySelectorAll('.modo-tab').forEach(t => {
     const suyo = t.dataset.modo === modo;
@@ -3464,7 +3475,8 @@ function onCurrencyClick(e) {
   const newCurrency = btn.dataset.currency;
   if (newCurrency === currency) return;
   currency = newCurrency;
-  try { localStorage.setItem(CURRENCY_STORAGE_KEY, currency); } catch (err) {}
+  monedaPorModo[modoActivo] = currency;
+  try { localStorage.setItem(modoActivo === 'inventario' ? CURRENCY_STORAGE_KEY_INV : CURRENCY_STORAGE_KEY, currency); } catch (err) {}
   syncCurrencyUI();
   if (currentItemModalId) {
     const item = allItems.find(i => i.id === currentItemModalId);
