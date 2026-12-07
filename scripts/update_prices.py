@@ -28,8 +28,8 @@ GUARDA_MIN_ITEMS = 200
 GUARDA_MAX_SIN_PRECIO = 0.4
 
 UMBRAL_CAMBIO_PRECIO = 0.02
-LIMITE_ESCRITURAS_REFRESCO = 300
-LIMITE_ESCRITURAS_COMPLETO = 3000
+PRESUPUESTO_DIARIO = 12000
+LIMITE_POR_VUELTA = 6000
 
 TRAMOS_MAX = 20
 TRAMO_HASTA_MAX = 1000000
@@ -580,14 +580,40 @@ def leer_ultima_actualizacion(db):
         return None
 
 
-def write_to_firestore(db, items, is_full_scan, by_cat, previo=None, completo=False, huella=None, rango=None):
+def dia_de_cuota():
+    from datetime import datetime, timezone, timedelta
+    try:
+        from zoneinfo import ZoneInfo
+        ahora = datetime.now(ZoneInfo("America/Los_Angeles"))
+    except Exception:
+        ahora = datetime.now(timezone(timedelta(hours=-8)))
+    return ahora.strftime("%Y-%m-%d")
+
+
+def presupuesto(ultima):
+    hoy = dia_de_cuota()
+    usadas = 0
+    if ultima and ultima.get("escrituras_dia") == hoy:
+        try:
+            usadas = max(0, int(ultima.get("escrituras_hoy") or 0))
+        except (TypeError, ValueError):
+            usadas = 0
+    return hoy, usadas, max(0, min(LIMITE_POR_VUELTA, PRESUPUESTO_DIARIO - usadas))
+
+
+def write_to_firestore(db, items, is_full_scan, by_cat, previo=None, completo=False, huella=None, rango=None, cuota=None):
     print("[6/6] guardando en firestore...")
     coll = db.collection("prices")
     previo = previo or {}
+    hoy, usadas, limite = cuota or presupuesto(None)
+    print(f"  escrituras disponibles en esta vuelta: {limite}")
+    borrados = 0
 
     if is_full_scan:
         vivos = {str(it["item_id"]) for it in items}
-        muertos = [k for k in previo.keys() if str(k) not in vivos]
+        muertos = [k for k in previo.keys() if str(k) not in vivos][:limite]
+        borrados = len(muertos)
+        limite -= borrados
         if muertos:
             print(f"  borrando {len(muertos)} items que salieron del catalogo...")
             batch = db.batch()
@@ -617,8 +643,8 @@ def write_to_firestore(db, items, is_full_scan, by_cat, previo=None, completo=Fa
             pendientes.append((cambio, doc_id, item, antes))
 
     pendientes.sort(key=lambda p: -p[0])
-    limite = LIMITE_ESCRITURAS_COMPLETO if is_full_scan else LIMITE_ESCRITURAS_REFRESCO
-    if not completo and len(pendientes) > limite:
+    quedan = max(0, len(pendientes) - limite)
+    if quedan:
         print(f"  {len(pendientes) - limite} cambios quedan para la proxima vuelta")
         for _, _, item, antes in pendientes[limite:]:
             if antes:
@@ -643,7 +669,7 @@ def write_to_firestore(db, items, is_full_scan, by_cat, previo=None, completo=Fa
         written += n
     print(f"  escritos: {written} · sin cambios (no se tocaron): {igual}")
 
-    write_catalog_snapshot(db, publicados)
+    chunks = write_catalog_snapshot(db, publicados)
 
     update_data = {
         "timestamp": firestore.SERVER_TIMESTAMP,
@@ -653,8 +679,12 @@ def write_to_firestore(db, items, is_full_scan, by_cat, previo=None, completo=Fa
     }
     if is_full_scan:
         update_data["last_full_scan"] = firestore.SERVER_TIMESTAMP
-    if huella:
+    if huella and not (completo and quedan):
         update_data["huella_precios"] = huella
+    elif completo:
+        print(f"  faltan {quedan} precios con la configuracion nueva: siguen en las proximas vueltas")
+    update_data["escrituras_dia"] = hoy
+    update_data["escrituras_hoy"] = usadas + borrados + written + chunks + 3
     if rango:
         update_data["rango_precios"] = rango
     
@@ -762,7 +792,7 @@ def main():
     
     if completo:
         print("  cambio la configuracion de precios: se actualizan todos los precios")
-    written = write_to_firestore(db, final_items, is_full, by_cat, previo=existing, completo=completo, huella=huella, rango=rango)
+    written = write_to_firestore(db, final_items, is_full, by_cat, previo=existing, completo=completo, huella=huella, rango=rango, cuota=presupuesto(ultima))
     print(f"\nlisto: {written} items en firestore")
 
 if __name__ == "__main__":
